@@ -1,5 +1,11 @@
 import './style.css'
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/Addons.js';
+
+/**
+ * CANVA
+ */
+const canvas = document.querySelector("#app");
 
 /**
  * TEXTURE LOADER
@@ -7,11 +13,14 @@ import * as THREE from 'three';
 const textureLoader = new THREE.TextureLoader();
 const starParticleTexture = textureLoader.load("./star_04.png");
 
-
-// Scene setup
+/**
+ * SCENE
+ */
 const scene = new THREE.Scene();
 
-// Camera setup
+/**
+ * CAMERA
+ */
 const camera = new THREE.PerspectiveCamera(
   75,
   window.innerWidth / window.innerHeight,
@@ -49,6 +58,13 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 document.body.appendChild(renderer.domElement);
+
+/**
+ * CONTROLS
+ */
+const orbitControl = new OrbitControls(camera, renderer.domElement);
+scene.add(orbitControl);
+
 
 // Handle window resize
 window.addEventListener('resize', () => {
