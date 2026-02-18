@@ -1,6 +1,13 @@
 import './style.css'
 import * as THREE from 'three';
 
+/**
+ * TEXTURE LOADER
+ */
+const textureLoader = new THREE.TextureLoader();
+const starParticleTexture = textureLoader.load("./star_04.png");
+
+
 // Scene setup
 const scene = new THREE.Scene();
 
@@ -12,6 +19,30 @@ const camera = new THREE.PerspectiveCamera(
   1000
 );
 camera.position.z = 3;
+
+/**
+ * PARTICLES
+ */
+const particlesGeometry = new THREE.BufferGeometry();
+const particlesMaterial = new THREE.PointsMaterial({
+  color: "white",
+  map: starParticleTexture,
+  transparent: true,
+  alphaTest: 0.0001,
+  depthTest: true
+})
+
+const count = 3000;
+const positions = new Float32Array(count * 3);
+
+for (let i = 0; i < count * 3; i++) {
+  positions[i] = (Math.random() - 0.5) * 10
+}
+
+particlesGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+const particles = new THREE.Points(particlesGeometry, particlesMaterial)
+scene.add(particles)
 
 // Renderer setup
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -34,13 +65,11 @@ window.addEventListener('resize', () => {
 });
 
 // Clock for time tracking
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
 
 // Animation loop
 const animate = () => {
   requestAnimationFrame(animate);
-
-  const elapsedTime = clock.getElapsedTime();
 
   // Update animations here using elapsedTime
 
