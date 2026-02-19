@@ -53,6 +53,17 @@ particlesGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 
 const particles = new THREE.Points(particlesGeometry, particlesMaterial)
 scene.add(particles)
 
+/**
+ * PLANETS
+ */
+
+const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
+const sphereMaterial = new THREE.MeshBasicMaterial({ color: "white" });
+
+const planet1 = new THREE.Mesh(sphereGeometry, sphereMaterial);
+
+scene.add(planet1)
+
 // Renderer setup
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
