@@ -76,10 +76,16 @@ const marsMaterial = new THREE.MeshBasicMaterial({ map: marsTexture, transparent
 const venusMaterial = new THREE.MeshBasicMaterial({ map: venusTexture, transparent: true });
 
 const mars = new THREE.Mesh(sphereGeometry, marsMaterial);
+mars.name = 'mars';
+
 const venus = new THREE.Mesh(sphereGeometry, venusMaterial);
+venus.name = 'venus';
 
 mars.position.set(21, 0, -21);
 venus.position.set(3, 0, -10);
+
+// Tableau contenant uniquement les objets cliquables (les planètes)
+const clickableObjects = [mars, venus];
 
 // gui.add(venus.position, "x").min(0).max(100).step(0.001);
 // gui.add(venus.position, "z").min(-100).max(0).step(0.001);
@@ -97,7 +103,44 @@ document.body.appendChild(renderer.domElement);
  * CONTROLS
  */
 const orbitControl = new OrbitControls(camera, renderer.domElement);
-scene.add(orbitControl);
+
+/**
+ * HANDLE CLICK — Raycasting
+ *
+ * Le Raycaster envoie un rayon invisible depuis la caméra à travers la position
+ * de la souris dans le monde 3D. S'il touche un objet, on récupère l'intersection.
+ *
+ * Étapes clés :
+ *  1. Convertir les coordonnées pixel de la souris en coordonnées normalisées (-1 à +1)
+ *  2. Lancer le rayon depuis la caméra dans la direction de la souris
+ *  3. Tester les intersections UNIQUEMENT avec les objets cliquables (pas les particules)
+ *  4. Réagir au clic (ici : log + préparation pour ton animation)
+ */
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+window.addEventListener('click', (event) => {
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+
+  const intersects = raycaster.intersectObjects(clickableObjects);
+
+  if (intersects.length > 0) {
+    const clickedPlanet = intersects[0].object;
+
+    camera.position.set(
+      clickedPlanet.position.x,
+      clickedPlanet.position.y + 2,
+      clickedPlanet.position.z + 3
+    )
+
+    orbitControl.target.copy(clickedPlanet.position)
+    orbitControl.update()
+  }
+});
 
 
 // Handle window resize
