@@ -21,9 +21,12 @@ const textureLoader = new THREE.TextureLoader();
 
 const starParticleTexture = textureLoader.load("./star_04.png");
 const marsTexture = textureLoader.load("./2k_mars.jpg");
+const venusTexture = textureLoader.load("./2k_venus_surface.jpg");
 
 starParticleTexture.colorSpace = THREE.SRGBColorSpace;
 marsTexture.colorSpace = THREE.SRGBColorSpace;
+venusTexture.colorSpace = THREE.SRGBColorSpace;
+
 /**
  * SCENE
  */
@@ -67,19 +70,22 @@ scene.add(particles)
 /**
  * PLANETS
  */
-
-
 const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
-const sphereMaterial = new THREE.MeshBasicMaterial({ map: marsTexture, transparent: true });
 
-const planet1 = new THREE.Mesh(sphereGeometry, sphereMaterial);
-planet1.position.set(21, 0, -21);
+const marsMaterial = new THREE.MeshBasicMaterial({ map: marsTexture, transparent: true });
+const venusMaterial = new THREE.MeshBasicMaterial({ map: venusTexture, transparent: true });
 
-// gui.add(planet1.position, "x").min(0).max(100).step(0.001);
-// gui.add(planet1.position, "z").min(-100).max(0).step(0.001);
-// gui.add(planet1.position, "y").min(-100).max(100).step(0.001);
+const mars = new THREE.Mesh(sphereGeometry, marsMaterial);
+const venus = new THREE.Mesh(sphereGeometry, venusMaterial);
 
-scene.add(planet1)
+mars.position.set(21, 0, -21);
+venus.position.set(3, 0, -10);
+
+// gui.add(venus.position, "x").min(0).max(100).step(0.001);
+// gui.add(venus.position, "z").min(-100).max(0).step(0.001);
+// gui.add(venus.position, "y").min(-100).max(100).step(0.001);
+
+scene.add(mars, venus)
 
 // Renderer setup
 const renderer = new THREE.WebGLRenderer({ antialias: true });
