@@ -1,6 +1,13 @@
 import './style.css'
 import * as THREE from 'three';
+import GUI from 'lil-gui';
 import { OrbitControls } from 'three/examples/jsm/Addons.js';
+
+/**
+ * GUI
+ */
+
+const gui = new GUI();
 
 /**
  * CANVA
@@ -11,8 +18,12 @@ const canvas = document.querySelector("#app");
  * TEXTURE LOADER
  */
 const textureLoader = new THREE.TextureLoader();
-const starParticleTexture = textureLoader.load("./star_04.png");
 
+const starParticleTexture = textureLoader.load("./star_04.png");
+const marsTexture = textureLoader.load("./2k_mars.jpg");
+
+starParticleTexture.colorSpace = THREE.SRGBColorSpace;
+marsTexture.colorSpace = THREE.SRGBColorSpace;
 /**
  * SCENE
  */
@@ -57,10 +68,16 @@ scene.add(particles)
  * PLANETS
  */
 
+
 const sphereGeometry = new THREE.SphereGeometry(1, 32, 32);
-const sphereMaterial = new THREE.MeshBasicMaterial({ color: "white" });
+const sphereMaterial = new THREE.MeshBasicMaterial({ map: marsTexture, transparent: true });
 
 const planet1 = new THREE.Mesh(sphereGeometry, sphereMaterial);
+planet1.position.set(21, 0, -21);
+
+// gui.add(planet1.position, "x").min(0).max(100).step(0.001);
+// gui.add(planet1.position, "z").min(-100).max(0).step(0.001);
+// gui.add(planet1.position, "y").min(-100).max(100).step(0.001);
 
 scene.add(planet1)
 
