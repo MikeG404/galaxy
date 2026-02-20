@@ -119,22 +119,26 @@ window.addEventListener('click', (event) => {
   if (intersects.length > 0) {
     const clickedPlanet = intersects[0].object;
 
+    const direction = new THREE.Vector3()
+      .subVectors(camera.position, clickedPlanet.position)
+      .normalize();
+
+    const distance = 3;
+    const targetPos = new THREE.Vector3()
+      .copy(clickedPlanet.position)
+      .add(direction.multiplyScalar(distance));
+
     gsap.to(camera.position, {
-      y: clickedPlanet.position.y,
-      x: clickedPlanet.position.x,
-      z: clickedPlanet.position.z + 3,
-      duration: 1,
-      ease: "power2.in"
+      x: targetPos.x,
+      y: targetPos.y,
+      z: targetPos.z,
+      duration: 1.5,
+      ease: "power2.out",
+      onUpdate: () => {
+        orbitControl.target.copy(clickedPlanet.position);
+        orbitControl.update();
+      }
     })
-
-    // camera.position.set(
-    //   clickedPlanet.position.x,
-    //   clickedPlanet.position.y + 2,
-    //   clickedPlanet.position.z + 3
-    // )
-
-    orbitControl.target.copy(clickedPlanet.position)
-    orbitControl.update()
   }
 });
 
