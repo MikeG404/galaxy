@@ -1,5 +1,6 @@
 import './style.css'
 import * as THREE from 'three';
+import { gsap } from "gsap";
 import GUI from 'lil-gui';
 import { OrbitControls } from 'three/examples/jsm/Addons.js';
 
@@ -104,19 +105,6 @@ document.body.appendChild(renderer.domElement);
  */
 const orbitControl = new OrbitControls(camera, renderer.domElement);
 
-/**
- * HANDLE CLICK — Raycasting
- *
- * Le Raycaster envoie un rayon invisible depuis la caméra à travers la position
- * de la souris dans le monde 3D. S'il touche un objet, on récupère l'intersection.
- *
- * Étapes clés :
- *  1. Convertir les coordonnées pixel de la souris en coordonnées normalisées (-1 à +1)
- *  2. Lancer le rayon depuis la caméra dans la direction de la souris
- *  3. Tester les intersections UNIQUEMENT avec les objets cliquables (pas les particules)
- *  4. Réagir au clic (ici : log + préparation pour ton animation)
- */
-
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
@@ -131,11 +119,19 @@ window.addEventListener('click', (event) => {
   if (intersects.length > 0) {
     const clickedPlanet = intersects[0].object;
 
-    camera.position.set(
-      clickedPlanet.position.x,
-      clickedPlanet.position.y + 2,
-      clickedPlanet.position.z + 3
-    )
+    gsap.to(camera.position, {
+      y: clickedPlanet.position.y,
+      x: clickedPlanet.position.x,
+      z: clickedPlanet.position.z + 3,
+      duration: 1,
+      ease: "power2.in"
+    })
+
+    // camera.position.set(
+    //   clickedPlanet.position.x,
+    //   clickedPlanet.position.y + 2,
+    //   clickedPlanet.position.z + 3
+    // )
 
     orbitControl.target.copy(clickedPlanet.position)
     orbitControl.update()
