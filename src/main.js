@@ -65,8 +65,75 @@ for (let i = 0; i < count * 3; i++) {
 
 particlesGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
-const particles = new THREE.Points(particlesGeometry, particlesMaterial)
-scene.add(particles)
+const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particles);
+
+/**
+ * GALAXY
+ */
+const galaxyParameter = {};
+galaxyParameter.count = 100000
+galaxyParameter.size = 0.01
+galaxyParameter.radius = 5
+galaxyParameter.branches = 3
+galaxyParameter.spin = 1
+galaxyParameter.randomness = 0.2
+galaxyParameter.randomnessPow = 3
+galaxyParameter.insideColor = '#ff6030'
+galaxyParameter.outsideColor = '#1b3984'
+
+let geometry = null;
+let pos = null;
+let galaxy = null;
+
+const generateGalaxy = () => {
+  geometry = new THREE.BufferGeometry();
+  pos = new Float32Array(galaxyParameter.count * 3)
+  const colors = new Float32Array(galaxyParameter.count * 3)
+
+  const colorInside = new THREE.Color(galaxyParameter.insideColor)
+  const colorOutside = new THREE.Color(galaxyParameter.outsideColor)
+
+  for (let i = 0; i < galaxyParameter.count; i++) {
+    const i3 = i * 3;
+
+    const radius = Math.random() * galaxyParameter.radius;
+    const spinAngle = radius * galaxyParameter.spin;
+    const branchAngle = (i % galaxyParameter.branches) / galaxyParameter.branches * Math.PI * 2;
+
+    const randomX = Math.pow(Math.random(), galaxyParameter.randomnessPow) * (Math.random() < 0.5 ? 1 : - 1) * galaxyParameter.randomness * radius
+    const randomY = Math.pow(Math.random(), galaxyParameter.randomnessPow) * (Math.random() < 0.5 ? 1 : - 1) * galaxyParameter.randomness * radius
+    const randomZ = Math.pow(Math.random(), galaxyParameter.randomnessPow) * (Math.random() < 0.5 ? 1 : - 1) * galaxyParameter.randomness * radius
+
+    pos[i3] = Math.cos(branchAngle + spinAngle) * radius + randomX
+    pos[i3 + 1] = randomY
+    pos[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randomZ
+
+    // Color gradient
+    const mixedColor = colorInside.clone()
+    mixedColor.lerp(colorOutside, radius / galaxyParameter.radius)
+
+    colors[i3] = mixedColor.r
+    colors[i3 + 1] = mixedColor.g
+    colors[i3 + 2] = mixedColor.b
+  }
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: galaxyParameter.size,
+    sizeAttenuation: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexColors: true
+  })
+
+  galaxy = new THREE.Points(geometry, material)
+  scene.add(galaxy)
+};
+
+generateGalaxy();
 
 /**
  * PLANETS
@@ -86,11 +153,7 @@ mars.position.set(21, 0, -21);
 venus.position.set(3, 0, -10);
 
 // Tableau contenant uniquement les objets cliquables (les planètes)
-const clickableObjects = [mars, venus];
-
-// gui.add(venus.position, "x").min(0).max(100).step(0.001);
-// gui.add(venus.position, "z").min(-100).max(0).step(0.001);
-// gui.add(venus.position, "y").min(-100).max(100).step(0.001);
+const clickableObjects = [mars, venus, galaxy];
 
 scene.add(mars, venus)
 
@@ -128,20 +191,35 @@ window.addEventListener('click', (event) => {
       .copy(clickedPlanet.position)
       .add(direction.multiplyScalar(distance));
 
-    gsap.to(camera.position, {
-      x: targetPos.x,
-      y: targetPos.y,
-      z: targetPos.z,
-      duration: 1.5,
-      ease: "power2.out",
+    // Phase 1 : rotation smooth vers la planète
+    const startTarget = orbitControl.target.clone();
+    gsap.to(startTarget, {
+      x: clickedPlanet.position.x,
+      y: clickedPlanet.position.y,
+      z: clickedPlanet.position.z,
+      duration: 1,
+      ease: "power2.inOut",
       onUpdate: () => {
-        orbitControl.target.copy(clickedPlanet.position);
+        orbitControl.target.copy(startTarget);
         orbitControl.update();
+      },
+      onComplete: () => {
+        // Phase 2 : déplacement vers la planète
+        gsap.to(camera.position, {
+          x: targetPos.x,
+          y: targetPos.y,
+          z: targetPos.z,
+          duration: 1.5,
+          ease: "power2.out",
+          onUpdate: () => {
+            orbitControl.target.copy(clickedPlanet.position);
+            orbitControl.update();
+          }
+        })
       }
     })
   }
 });
-
 
 // Handle window resize
 window.addEventListener('resize', () => {
