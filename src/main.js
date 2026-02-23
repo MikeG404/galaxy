@@ -9,7 +9,7 @@ import { renderer } from './core/renderer.js';
 
 import { particles } from './objects/particles.js';
 import { generateGalaxy } from './objects/galaxy.js';
-import { mars, venus } from './objects/planets.js';
+import { marsGroup, venusGroup } from './objects/planets.js';
 
 import { setupRaycaster } from './interactions/raycaster.js';
 
@@ -26,7 +26,7 @@ scene.add(particles);
 const galaxy = generateGalaxy();
 scene.add(galaxy);
 
-scene.add(mars, venus);
+scene.add(marsGroup, venusGroup);
 
 /**
  * CONTROLS
@@ -36,7 +36,7 @@ const orbitControl = new OrbitControls(camera, renderer.domElement);
 /**
  * INTERACTIONS
  */
-const clickableObjects = [mars, venus, galaxy];
+const clickableObjects = [marsGroup, venusGroup, galaxy];
 setupRaycaster(camera, orbitControl, clickableObjects);
 
 /**

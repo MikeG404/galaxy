@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createTextGeometry } from '../utils/fonts.js';
 
 export const galaxyParameter = {
   count: 100000,
@@ -57,7 +58,12 @@ export const generateGalaxy = () => {
   const galaxy = new THREE.Points(geometry, material);
   galaxy.name = "galaxy"
 
-  galaxy.position.set(-10, -5, -20);
+  const galaxyText = createTextGeometry(galaxy.name);
+  galaxyText.position.y = 3;
 
-  return galaxy;
+  const galaxyGroup = new THREE.Group();
+  galaxyGroup.position.set(-10, -5, -20);
+  galaxyGroup.add(galaxy, galaxyText);
+
+  return galaxyGroup;
 };

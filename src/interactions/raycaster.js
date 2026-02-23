@@ -13,7 +13,7 @@ export const setupRaycaster = (camera, controls, clickableObjects) => {
 
     raycaster.setFromCamera(mouse, camera);
 
-    const intersects = raycaster.intersectObjects(clickableObjects);
+    const intersects = raycaster.intersectObjects(clickableObjects, true);
 
     if (intersects.length > 0) {
       const clickedPlanet = intersects[0].object;
@@ -22,21 +22,24 @@ export const setupRaycaster = (camera, controls, clickableObjects) => {
 
       currentTarget = clickedPlanet;
 
+      const worldPos = new THREE.Vector3();
+      clickedPlanet.getWorldPosition(worldPos);
+
       const direction = new THREE.Vector3()
-        .subVectors(camera.position, clickedPlanet.position)
+        .subVectors(camera.position, worldPos)
         .normalize();
 
       const distance = 3;
       const targetPos = new THREE.Vector3()
-        .copy(clickedPlanet.position)
+        .copy(worldPos)
         .add(direction.multiplyScalar(distance));
 
       // Phase 1 : rotation smooth vers la planète
       const startTarget = controls.target.clone();
       gsap.to(startTarget, {
-        x: clickedPlanet.position.x,
-        y: clickedPlanet.position.y,
-        z: clickedPlanet.position.z,
+        x: worldPos.x,
+        y: worldPos.y,
+        z: worldPos.z,
         duration: 1,
         ease: "power2.inOut",
         onUpdate: () => {
@@ -52,7 +55,7 @@ export const setupRaycaster = (camera, controls, clickableObjects) => {
             duration: 1.5,
             ease: "power2.out",
             onUpdate: () => {
-              controls.target.copy(clickedPlanet.position);
+              controls.target.copy(worldPos);
               controls.update();
             }
           });
