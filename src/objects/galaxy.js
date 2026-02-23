@@ -54,5 +54,10 @@ export const generateGalaxy = () => {
     vertexColors: true,
   });
 
-  return new THREE.Points(geometry, material);
+  const galaxy = new THREE.Points(geometry, material);
+  galaxy.name = "galaxy"
+
+  galaxy.position.set(-10, -5, -20);
+
+  return galaxy;
 };
