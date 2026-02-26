@@ -29,7 +29,7 @@ export const setupRaycaster = (camera, controls, clickableObjects) => {
         .subVectors(camera.position, worldPos)
         .normalize();
 
-      const distance = 3;
+      const distance = clickedPlanet.name === "galaxy"  ? 8 : 3;
       const targetPos = new THREE.Vector3()
         .copy(worldPos)
         .add(direction.multiplyScalar(distance));

@@ -47,6 +47,21 @@ const clock = new THREE.Timer();
 const animate = () => {
   requestAnimationFrame(animate);
   renderer.render(scene, camera);
+
+// clickableObjects.forEach(mesh => {
+//   const distance = camera.position.distanceTo(mesh.children[1].position);
+//   mesh.children[1].visible = distance < 10;
+// })
+
+const worldPos = new THREE.Vector3();
+clickableObjects.forEach(mesh => {
+  mesh.children[1].getWorldPosition(worldPos);
+  const distance = camera.position.distanceTo(worldPos);
+
+  mesh.children[1].visible = distance <= 15;
+})
+
+
 };
 
 animate();
